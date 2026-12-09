@@ -1,0 +1,26 @@
+{
+  "layouts": {
+    "main": {
+      "sidebar_button": "rail",
+      "space_marks": "letter",
+      "helpers": "show"
+    },
+    "my-main": {
+      "sidebar_button": "rail",
+      "space_marks": "letter",
+      "helpers": "show"
+    }
+  },
+  "zoom": 1.2000000476837158,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "Monaco",
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1.0,
+  "terminal_cell_width": 1.0,
+  "terminal_scroll_speed": 1.0,
+  "ui_font": "Monaco",
+  "minimum_contrast": 1.0
+}
