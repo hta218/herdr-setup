@@ -2,6 +2,8 @@
 
 My personal setup for the [Herdr](https://herdr.dev) desktop app. Built on Herdr 0.1.21, macOS.
 
+![Herdr with the files-icons panel](screenshot.jpg)
+
 ## What's here
 
 | | |
