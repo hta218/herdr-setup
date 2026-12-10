@@ -1,6 +1,6 @@
 // A lazy file browser for the focused pane's folder, with bounded read-only previews.
 //
-// Modified from Herdr's shipped `files` mod 0.1.21 (https://github.com/herdrdev/herdr-app, Apache-2.0):
+// Modified from Herdr's shipped `files` mod (version in mod.json's `cloned_from`; https://github.com/herdrdev/herdr-app, Apache-2.0):
 // file and folder icons in the tree rows and next to the open file's name.
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, TextView } from "gpui-base";

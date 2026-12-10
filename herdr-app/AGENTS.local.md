@@ -4,7 +4,7 @@
 
 - Layout `my-main`: a clone of `main` (see its `cloned_from`). Changes: the Files block (`id: files`) uses
   `files-icons` instead of `files`; `"link_handlers": ["markdown"]` (Herdr added it when the `markdown` mod appeared).
-- Mod `files-icons`: a clone of Herdr's `files` mod at 0.1.21. Changes: file and folder icons in the tree rows and
+- Mod `files-icons`: a clone of Herdr's `files` mod (see its `cloned_from`). Changes: file and folder icons in the tree rows and
   next to the open file's name (`image(icon(...))`, plus `import { icon } from "./lookup.js"`); `.md` files show
   rendered with `TextView.markdown`, with a Source/Preview switch in the header (`this.text`, `this.mdSource`, `markdown`).
 - Mod `markdown`: my own, not a clone. Cmd-click a `.md` path in a terminal (`link.js`) to read it rendered in a split
