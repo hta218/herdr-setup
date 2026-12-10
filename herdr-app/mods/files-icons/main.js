@@ -3,7 +3,7 @@
 // Modified from Herdr's shipped `files` mod 0.1.21 (https://github.com/herdrdev/herdr-app, Apache-2.0):
 // file and folder icons in the tree rows and next to the open file's name.
 import { View, div, svg, image } from "gpui-kit";
-import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
+import { v_flex, h_flex, Editor, EditorState, TextView } from "gpui-base";
 import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props } from "herdr";
 // Icons: Material Icon Theme (MIT), lookup from github.com/LaiqianDS/herdr-mods file-icons.
 import { icon } from "./lookup.js";
@@ -237,7 +237,7 @@ export default class Files extends View {
   }
 
   show(path, cx) {
-    this.code?.release(); this.code = null; this.file = path; this.fileError = null;
+    this.code?.release(); this.code = null; this.file = path; this.fileError = null; this.text = null;
     if (!path || !cx) return;
     const context = this.context, root = this.root, on = this.on;
     cx.spawn(async cx => {
@@ -246,6 +246,7 @@ export default class Files extends View {
         if (this.file !== path || !this.current(context)) return;
         if (text === null) { this.fileError = "This file is no longer available"; return; }
         if (text.includes("\0")) { this.fileError = "Binary file · no text preview"; return; }
+        this.text = text;
         const t = theme(), ext = path.includes(".") ? path.split(".").pop() : "txt";
         this.code = EditorState.new({ language: LANG[ext] ?? ext, readonly: true,
           value: text.length > 400000 ? text.slice(0, 400000) + "\n… (file truncated)" : text,
@@ -277,6 +278,7 @@ export default class Files extends View {
     const t = theme(), dark = Boolean(settings()?.dark);
     const font = this.code ? settings() : null;
     const bare = props()?.bare === true;
+    const markdown = Boolean(this.file && this.text !== null && /\.(md|markdown|mdx)$/i.test(this.file));
     return v_flex().id("files").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
       .when(!bare, el => el.rounded(10).bg(t.background).border_1().border_color(t.border))
       .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
@@ -286,11 +288,17 @@ export default class Files extends View {
         .child((bare ? div().font_medium() : div().font_semibold()).child("Files"))
         .child(h_flex().flex_1().min_w(0).gap(6).justify_end().items_center().text_size(bare ? 12.5 : 12).text_color(t.dim)
           .when(Boolean(this.file), el => el.child(image(icon(this.file, false, false, dark)).size(14).flex_none()))
-          .child(div().min_w(0).truncate().child(this.file ?? this.root?.split(/[\\/]/).pop() ?? ""))))
+          .child(div().min_w(0).truncate().child(this.file ?? this.root?.split(/[\\/]/).pop() ?? ""))
+          // Markdown: rendered by default, Source shows the file as text.
+          .when(markdown, el => el.child(div().id("files-md-mode").flex_none().px(6).rounded(5).cursor_pointer().text_color(t.muted)
+            .hover(s => s.bg(t.hover).text_color(t.foreground))
+            .on_click((_e, cx) => { this.mdSource = !this.mdSource; cx.notify(); }).child(this.mdSource ? "Preview" : "Source")))))
       .when(!this.file, el => el.child(v_flex().id("files-tree").flex_1().min_h(0).overflow_y_scrollbar().p(6).children(this.rows("", 0, [], t, dark))
         .when(Boolean(this.error) || !this.entries.get("")?.length, el => el.child(div().p(8).text_size(12).text_color(t.dim).child(this.error || (this.loading ? "Loading files…" : this.root ? "No files" : "No folder"))))
         .when(this.limited, el => el.child(div().p(8).text_size(11).text_color(t.dim).child("File list limited to 500 entries per folder and 5,000 total")))))
-      .when(Boolean(this.file), el => el.child(this.code
+      .when(markdown && !this.mdSource, el => el.child(div().id("files-md").flex_1().min_h(0).overflow_y_scrollbar().px(16).py(12)
+        .child(TextView.markdown(`files-md-${this.file}`, this.text || "*This file is empty.*").selectable(true))))
+      .when(Boolean(this.file) && !(markdown && !this.mdSource), el => el.child(this.code
         ? Editor.new(this.code).font_family(font.font_family).text_size(font.font_size).flex_1().min_h(0)
         : div().p(12).text_color(t.dim).child(this.fileError || "Loading file…")));
   }
